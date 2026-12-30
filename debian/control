@@ -23,6 +23,8 @@ Package: multiflexi-semaphore-ui
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends}, multiflexi-semaphore (= ${binary:Version}), multiflexi-web|multiflexi-web5
+Breaks: multiflexi-semaphore (<< 0.1.1~)
+Replaces: multiflexi-semaphore (<< 0.1.1~)
 Description: MultiFlexi Semaphore UI components
  Semaphore credential dialog for MultiFlexi web interface.
  Probes /api/user with the configured token and shows the token owner.

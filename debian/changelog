@@ -1,3 +1,10 @@
+multiflexi-semaphore (0.1.1) unstable; urgency=medium
+
+  * multiflexi-semaphore-ui: add Breaks/Replaces on older multiflexi-semaphore,
+    which shipped images/Semaphore.svg; fixes file conflict on upgrade
+
+ -- Vítězslav Dvořák <info@vitexsoftware.cz>  Wed, 30 Dec 2026 20:56:09 +0100
+
 multiflexi-semaphore (0.1.0) unstable; urgency=medium
 
   * Initial release
