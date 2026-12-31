@@ -203,6 +203,11 @@ foreach ($tasks as $candidate) {
         }
     }
 
+    // Newer Semaphore keeps the launch options in "params"
+    if (array_filter((array) ($candidate['params'] ?? [])) !== []) {
+        continue;
+    }
+
     $candidateEnvironment = json_decode((string) ($candidate['environment'] ?? ''), true);
     $candidateEnvironment = \is_array($candidateEnvironment) ? $candidateEnvironment : [];
     ksort($candidateEnvironment);

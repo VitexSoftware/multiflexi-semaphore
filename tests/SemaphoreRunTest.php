@@ -132,6 +132,14 @@ PHP);
         $this->assertStringContainsString('POST /api/project/1/tasks', $log);
     }
 
+    public function testDryRunInParamsIsNotAdopted(): void
+    {
+        $dryRun = ['id' => 5, 'template_id' => 2, 'status' => 'running', 'params' => ['dry_run' => true], 'environment' => '{"EVENT_RECORD_ID":"42"}'];
+        [, , $log] = $this->launch('success', ['EVENT_RECORD_ID' => '42'], [$dryRun]);
+
+        $this->assertStringContainsString('POST /api/project/1/tasks', $log);
+    }
+
     public function testAdoptedTaskIsNotStoppedOnTimeout(): void
     {
         $running = ['id' => 5, 'template_id' => 2, 'status' => 'running', 'environment' => '{"EVENT_RECORD_ID":"42"}'];
