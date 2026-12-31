@@ -51,6 +51,12 @@
       "description": "JSON object of static extra variables passed to the playbook, e.g. {\"mock_item\":\"NEXTCLOUD1\"}",
       "required": false,
       "defval": "{}"
+    },
+    "SEMAPHORE_SHOW_OUTPUT": {
+      "type": "bool",
+      "description": "Copy the last 40 lines of playbook output to the job log. The output may contain secrets.",
+      "required": false,
+      "defval": "false"
     }
   },
   "exitCodes": {
@@ -85,6 +91,14 @@
       },
       "severity": "error",
       "retry": true
+    },
+    "4": {
+      "description": {
+        "en": "Input refused (Jinja template markers)",
+        "cs": "Vstup odmítnut (šablonové značky Jinja)"
+      },
+      "severity": "error",
+      "retry": false
     }
   }
 }

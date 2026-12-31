@@ -26,6 +26,15 @@ credential, project ID and template ID. When the job finishes (mode `success`), 
 Semaphore template is launched with the job environment forwarded (`EVENT_*` variables
 from event rules are always included).
 
+## Semaphore Run application
+
+`multiflexi-semaphore-run` launches a template, waits for it and fails when the playbook fails.
+
+* Values of `EVENT_*` and `SEMAPHORE_EXTRA_VARS` containing `{{`, `{%` or `{#` are refused (exit code 4).
+* If an unfinished task with the same template and variables exists, the script waits for it instead of launching another one.
+* After `SEMAPHORE_TIMEOUT` seconds the script stops the task (exit code 2).
+* Set `SEMAPHORE_SHOW_OUTPUT=true` to copy the last 40 lines of playbook output to the job log. The output may contain secrets.
+
 ## Installation
 
 ```shell
