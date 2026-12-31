@@ -41,8 +41,8 @@ final class ActionSemaphoreTest extends TestCase
     public function testTemplateMarkersAreDetected(): void
     {
         $this->assertSame(
-            ['A', 'B', 'C'],
-            Semaphore::templateVariables(['A' => '{{ x }}', 'B' => 'a {% raw %}', 'C' => '{# c', 'D' => '{"json": 1}', 'E' => 'plain']),
+            ['A', 'B', 'C', 'F'],
+            Semaphore::templateVariables(['A' => '{{ x }}', 'B' => 'a {% raw %}', 'C' => '{# c', 'D' => '{"json": 1}', 'E' => 'plain', 'F' => "#jinja2:variable_start_string:'[['\n[[ x ]]"]),
         );
     }
 }

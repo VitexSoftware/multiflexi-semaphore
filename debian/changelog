@@ -5,6 +5,8 @@ multiflexi-semaphore (0.1.2) unstable; urgency=medium
     task instead of launching a second one
   * Semaphore Run: playbook output goes to the job log only with
     SEMAPHORE_SHOW_OUTPUT
+  * Do not adopt dry-run or adjusted Semaphore tasks, never stop an adopted one
+  * Refuse the #jinja2: header, which bypasses the Jinja marker check
   * Semaphore action: do not launch a task when a forwarded value contains Jinja
     markers
 

@@ -90,6 +90,14 @@ PHP);
         $this->assertSame('', $log);
     }
 
+    public function testJinjaOverrideHeaderIsRefused(): void
+    {
+        [$exit, , $log] = $this->launch('success', ['EVENT_RECORD_ID' => "#jinja2:variable_start_string:'[['\n[[ x ]]"]);
+
+        $this->assertSame(4, $exit);
+        $this->assertSame('', $log);
+    }
+
     public function testJinjaInExtraVarsIsRefused(): void
     {
         [$exit, , $log] = $this->launch('success', ['SEMAPHORE_EXTRA_VARS' => '{"item":"{% raw %}"}']);
@@ -114,6 +122,23 @@ PHP);
         [, , $log] = $this->launch('success', ['EVENT_RECORD_ID' => '42'], [$running]);
 
         $this->assertStringContainsString('POST /api/project/1/tasks', $log);
+    }
+
+    public function testDryRunTaskIsNotAdopted(): void
+    {
+        $dryRun = ['id' => 5, 'template_id' => 2, 'status' => 'running', 'dry_run' => true, 'environment' => '{"EVENT_RECORD_ID":"42"}'];
+        [, , $log] = $this->launch('success', ['EVENT_RECORD_ID' => '42'], [$dryRun]);
+
+        $this->assertStringContainsString('POST /api/project/1/tasks', $log);
+    }
+
+    public function testAdoptedTaskIsNotStoppedOnTimeout(): void
+    {
+        $running = ['id' => 5, 'template_id' => 2, 'status' => 'running', 'environment' => '{"EVENT_RECORD_ID":"42"}'];
+        [$exit, $out, $log] = $this->launch('running', ['EVENT_RECORD_ID' => '42', 'SEMAPHORE_TIMEOUT' => '10'], [$running]);
+
+        $this->assertSame(2, $exit, $out);
+        $this->assertStringNotContainsString('/stop', $log);
     }
 
     public function testTimeoutStopsTheTask(): void

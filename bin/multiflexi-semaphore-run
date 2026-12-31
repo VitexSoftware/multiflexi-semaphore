@@ -36,7 +36,8 @@ declare(strict_types=1);
  *                                    it may contain secrets
  *   EVENT_*                          forwarded to the playbook as extra environment
  *
- * Values containing Jinja markers ({{, {%, {#) are refused.
+ * Values containing Jinja markers ({{, {%, {#) or the #jinja2: header, which changes
+ * the markers, are refused.
  *
  * Exit codes: 0 success, 1 playbook failed/stopped, 2 timeout, 3 launch/API error,
  * 4 refused input.
@@ -95,7 +96,7 @@ function cfg(string $key, string $default = ''): string
  */
 function refuseTemplate(string $name, string $value): void
 {
-    if (preg_match('/\{[{%#]/', $value) === 1) {
+    if (preg_match('/\{[{%#]|#jinja2:/i', $value) === 1) {
         fwrite(\STDERR, 'Refusing to launch: '.$name." contains Jinja template markers\n");
         exit(EXIT_INPUT);
     }
@@ -177,6 +178,7 @@ if (\is_array($extra)) {
 
 $tasksUrl = $url.'/api/project/'.$project.'/tasks';
 $taskId = 0;
+$adopted = false;
 
 // A previous attempt may have left its task running; never start a second one
 [$code, $tasks] = semaphore('GET', $tasksUrl, $token);
@@ -194,12 +196,20 @@ foreach ($tasks as $candidate) {
         continue;
     }
 
+    // A dry run or a manually adjusted launch does not do the job this one has to do
+    foreach (['dry_run', 'diff', 'limit', 'arguments', 'playbook', 'git_branch'] as $override) {
+        if (!empty($candidate[$override]) && $candidate[$override] !== '[]') {
+            continue 2;
+        }
+    }
+
     $candidateEnvironment = json_decode((string) ($candidate['environment'] ?? ''), true);
     $candidateEnvironment = \is_array($candidateEnvironment) ? $candidateEnvironment : [];
     ksort($candidateEnvironment);
 
     if ($candidateEnvironment === $environment) {
         $taskId = (int) $candidate['id'];
+        $adopted = true;
         echo 'Semaphore task #'.$taskId." with the same variables is still unfinished, waiting for it\n";
 
         break;
@@ -228,6 +238,12 @@ $taskUrl = $tasksUrl.'/'.$taskId;
 $status = waitForTask($taskUrl, $token, $timeout, $poll);
 
 if (!\in_array($status, FINISHED, true)) {
+    // Somebody else may have launched an adopted task, so leave it running
+    if ($adopted) {
+        echo 'Timeout, Semaphore task #'.$taskId." is still running\n";
+        exit(EXIT_TIMEOUT);
+    }
+
     echo 'Timeout, stopping Semaphore task #'.$taskId."\n";
     semaphore('POST', $taskUrl.'/stop', $token, ['force' => false]);
     $status = waitForTask($taskUrl, $token, STOP_WAIT, $poll);

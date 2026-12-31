@@ -168,7 +168,7 @@ class Semaphore extends \MultiFlexi\CommonAction
      */
     public static function templateVariables(array $environment): array
     {
-        return array_keys(preg_grep('/\{[{%#]/', $environment) ?: []);
+        return array_keys(preg_grep('/\{[{%#]|#jinja2:/i', $environment) ?: []);
     }
 
     /**
