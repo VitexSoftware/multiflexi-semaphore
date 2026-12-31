@@ -7,6 +7,8 @@ String[] distributions = [
 			'debian:trixie',
 			'ubuntu:jammy',
 			'ubuntu:noble',
+			'ubuntu:resolute',
+			'debian:forky',
 ]
 
 String vendor = 'vitexsoftware'
@@ -50,6 +52,7 @@ distributions.each { distro ->
                     // Fresh clone per branch: stash/unstash is unreliable on some agents
                     // (read-only .git objects make untar fail with AccessDeniedException).
                     sh 'find . -mindepth 1 -delete 2>/dev/null || true'
+                    sh 'sudo chown -R jenkins:jenkins . 2>/dev/null || true'
                     checkout scm
                     def imageName = vendor + '/' + distro
                     buildImage = docker.image(imageName)
