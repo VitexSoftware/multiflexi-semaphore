@@ -46,6 +46,8 @@ distributions.each { distro ->
         def buildVer = ''
 
         node('amd64') {
+          // Own workspace per distro: branches on different agents share the same path
+          ws("${env.WORKSPACE}-${distroCode}") {
             ansiColor('xterm') {
                 stage('Checkout ' + distroName) {
                     sh 'sudo chown -R jenkins:jenkins . 2>/dev/null || true'
@@ -161,6 +163,7 @@ distributions.each { distro ->
                     }
                 }
             }
+          }
         }
     }
 }
