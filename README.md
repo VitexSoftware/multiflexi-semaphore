@@ -24,7 +24,8 @@ Authorization: Bearer {SEMAPHORE_TOKEN}
 Configure the action on a RunTemplate in MultiFlexi (`actions.php`): select the Semaphore
 credential, project ID and template ID. When the job finishes (mode `success`), the
 Semaphore template is launched with the job environment forwarded (`EVENT_*` variables
-from event rules are always included).
+from event rules are always included). No task is launched when a forwarded value contains
+Jinja template markers (`{{`, `{%` or `{#`).
 
 ## Semaphore Run application
 

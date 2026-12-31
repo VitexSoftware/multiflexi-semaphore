@@ -37,4 +37,12 @@ final class ActionSemaphoreTest extends TestCase
         $this->assertStringContainsString('EVENT_RECORD_ID', Semaphore::DEFAULT_ENV_KEYS);
         $this->assertStringContainsString('EVENT_EVIDENCE', Semaphore::DEFAULT_ENV_KEYS);
     }
+
+    public function testTemplateMarkersAreDetected(): void
+    {
+        $this->assertSame(
+            ['A', 'B', 'C'],
+            Semaphore::templateVariables(['A' => '{{ x }}', 'B' => 'a {% raw %}', 'C' => '{# c', 'D' => '{"json": 1}', 'E' => 'plain']),
+        );
+    }
 }

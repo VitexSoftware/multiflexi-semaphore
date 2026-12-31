@@ -160,6 +160,18 @@ class Semaphore extends \MultiFlexi\CommonAction
     }
 
     /**
+     * Names of variables Ansible could evaluate as a template.
+     *
+     * @param array<string, string> $environment
+     *
+     * @return list<string>
+     */
+    public static function templateVariables(array $environment): array
+    {
+        return array_keys(preg_grep('/\{[{%#]/', $environment) ?: []);
+    }
+
+    /**
      * Build the Semaphore "add task" request payload.
      *
      * @return array<string, mixed>
@@ -193,6 +205,17 @@ class Semaphore extends \MultiFlexi\CommonAction
         if ($endpoint['url'] === '' || $endpoint['token'] === '' || $projectId <= 0 || $templateId <= 0) {
             $this->addStatusMessage(
                 _('Semaphore credential (endpoint + token), project_id and template_id are required'),
+                'error',
+            );
+
+            return;
+        }
+
+        $refused = self::templateVariables($this->buildTaskEnvironment($job));
+
+        if ($refused !== []) {
+            $this->addStatusMessage(
+                sprintf(_('Semaphore task not launched, Jinja template markers in: %s'), implode(', ', $refused)),
                 'error',
             );
 
